@@ -21,7 +21,7 @@ class MainActivity : Activity() {
     private lateinit var root: LinearLayout
     private lateinit var bar: LinearLayout
     private var dark = false
-    private val home = "https://atrbpn.go.id/cari-berkas"
+    private val home = "https://www.atrbpn.go.id/cari-berkas"
     private val prefs by lazy { getSharedPreferences("cekberkas", Context.MODE_PRIVATE) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,11 +63,11 @@ class MainActivity : Activity() {
             settings.javaScriptCanOpenWindowsAutomatically = false
             settings.setSupportMultipleWindows(false)
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            settings.userAgentString = settings.userAgentString + " CekBerkasATRBPN/1.0"
+            // settings.userAgentString = settings.userAgentString + " CekBerkasATRBPN/1.0"
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                     val uri = request?.url ?: return false
-                    return uri.scheme != "https" || (uri.host != "atrbpn.go.id" && uri.host != "www.atrbpn.go.id")
+                    return uri.scheme != "https" || uri.host?.endsWith("atrbpn.go.id") != true
                 }
                 override fun onPageFinished(view: WebView?, url: String?) {
                     status.visibility = if (online()) View.GONE else View.VISIBLE
@@ -75,7 +75,7 @@ class MainActivity : Activity() {
                     if (dark) applyWebDarkMode()
                 }
                 override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
-                    if (request?.isForMainFrame == true) showOffline()
+                    if (request?.isForMainFrame == true) showOffline("${error?.errorCode}: ${error?.description}")
                 }
             }
             webChromeClient = object : WebChromeClient() {
@@ -155,11 +155,11 @@ class MainActivity : Activity() {
         web.evaluateJavascript("(function(){document.documentElement.style.filter='invert(0.88) hue-rotate(180deg)'; document.documentElement.style.background='#111';})()", null)
     }
 
-    private fun showOffline() {
+    private fun showOffline(detail: String = "") {
         status.visibility = View.VISIBLE
         web.loadDataWithBaseURL(null, """
             <html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;padding:28px;text-align:center">
-            <h2>Anda sedang offline</h2><p>Periksa koneksi internet, lalu tekan tombol refresh.</p>
+            <h2>Halaman gagal dimuat</h2><p>Periksa koneksi internet atau tekan refresh.</p><p style="color:#666;font-size:12px">$detail</p>
             </body></html>
         """.trimIndent(), "text/html", "UTF-8", null)
     }
