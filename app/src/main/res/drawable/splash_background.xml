@@ -1,6 +1,12 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="#145A43"/>
-    <item android:gravity="center">
-        <bitmap android:src="@drawable/ic_launcher" android:gravity="center"/>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#145A43"/>
+        </shape>
     </item>
+    <item
+        android:drawable="@drawable/ic_launcher"
+        android:gravity="center"
+        android:width="96dp"
+        android:height="96dp"/>
 </layer-list>
