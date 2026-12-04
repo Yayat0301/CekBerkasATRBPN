@@ -31,23 +31,30 @@ class MainActivity : Activity() {
         if (savedInstanceState == null) web.loadUrl(home) else web.restoreState(savedInstanceState)
     }
 
-    private fun buildUi() {
-        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
         bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(8, 6, 8, 6)
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+            minimumHeight = dp(54)
         }
-        fun action(label: String, fn: () -> Unit): TextView {
+        fun action(label: String, sizeSp: Float = 16f, fn: () -> Unit): TextView {
             return TextView(this).apply {
-                text = label; textSize = 14f; setPadding(12, 12, 12, 12)
+                text = label
+                textSize = sizeSp
+                maxLines = 1
+                gravity = android.view.Gravity.CENTER
+                minHeight = dp(48)
+                setPadding(dp(12), dp(10), dp(12), dp(10))
                 setTypeface(null, Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 setOnClickListener { fn() }
             }
         }
-        bar.addView(action("‹", { if (web.canGoBack()) web.goBack() else finish() }))
-        bar.addView(action("↻", { web.reload() }))
-        bar.addView(action("Riwayat", { showHistory() }))
+        bar.addView(action("‹", 24f) { if (web.canGoBack()) web.goBack() else finish() })
+        bar.addView(action("↻", 22f) { web.reload() })
+        bar.addView(action("Riwayat", 16f) { showHistory() })
+        bar.addView(action(if (dark) "Terang" else "Gelap", 16f) { dark = !dark; applyTheme() })
         bar.addView(action(if (dark) "Terang" else "Gelap", { dark = !dark; applyTheme() }))
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100; visibility = View.GONE
